@@ -22,11 +22,10 @@ ManagedTask - это класс, который предоставляет во�
 
 ```php
 //Инициализирует новый экземпляр класса ManagedTask.
-public function __construct(callable $callable)
+public function __construct(callable $callable, ManagedTaskCreationOptions $options = ManagedTaskCreationOptions::None)
 ```
-
-
 - $callable: callable - PHP callable для выполнения в качестве задачи.
+- $options: ManagedTaskCreationOptions - Опции для создания задачи.
 
 #### Start
 ```php
@@ -34,7 +33,13 @@ public function __construct(callable $callable)
 public function Start();
 ```
 
-
+#### Run
+```php
+// Создает и запускает новую задачу.
+public static function Run(callable $callable, ManagedTaskCreationOptions $options = ManagedTaskCreationOptions::None): ManagedTask
+```
+- $callable: callable - PHP callable для выполнения в качестве задачи.
+- $options: ManagedTaskCreationOptions - Опции для создания задачи.
 #### Pause
 ```php
 //Приостанавливает задачу.
@@ -68,9 +73,11 @@ public function GetResultSync();
 #### ContinueWith
 ```php
 //Создает задачу-продолжение, которая выполняется при завершении текущей задачи.
-public function ContinueWith(callable $continuationAction): ManagedTask
+public function ContinueWith(callable $continuationAction, ManagedTaskCreationOptions $options = ManagedTaskCreationOptions::None): ManagedTask
+
 ```
 - $continuationAction: callable - Действие, которое нужно выполнить при завершении задачи.
+- $options: ManagedTaskCreationOptions - Опции для создания задачи-продолжения.
 
 #### Dispose
 ```php
@@ -104,7 +111,73 @@ $managedTask->Wait();
 
 ```
 
-### Пример 2: Обработка ошибок
+***
+
+### Пример 2: Объединение нескольких задач с использованием Run и ManagedTaskCreationOptions
+
+_В этом примере мы демонстрируем, как можно использовать метод Run для создания и запуска задач последовательно:_
+1. Первая задача fetchData симулирует получение данных и запускается с помощью ManagedTask::Run.
+2. После завершения первой задачи запускается вторая задача processData, которая обрабатывает полученные данные и имеет опцию ManagedTaskCreationOptions::AttachedToParent, указывающую, что задача является дочерней по отношению к родительской.
+3. После завершения второй задачи запускается третья задача saveData, которая сохраняет обработанные данные и также имеет опцию ManagedTaskCreationOptions::AttachedToParent. 
+4. Все задачи связаны между собой с использованием событий Completed, чтобы каждая последующая задача запускалась при завершении предыдущей. 
+
+```php
+<?php
+
+use Php\Threading\Tasks\ManagedTask;
+use Php\Threading\Tasks\ManagedTaskCreationOptions;
+use Php\Threading\Tasks\ManagedTaskEventArgs;
+use Php\Output\Logger;
+
+function fetchData(): string {
+    sleep(2); // Симуляция задержки запроса
+    return "Данные получены";
+}
+
+function processData(string $data): string {
+    sleep(1); // Симуляция обработки данных
+    return "Обработанные данные: $data";
+}
+
+function saveData(string $data): string {
+    sleep(1); // Симуляция сохранения данных
+    return "Данные сохранены: $data";
+}
+
+// Создаем и запускаем задачу получения данных
+$fetchTask = ManagedTask::Run('fetchData');
+
+$fetchTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs $e) {
+    $data = $e->Result;
+    Logger::Info("Получены данные: $data");
+
+    // Создаем и запускаем задачу обработки данных при завершении первой задачи
+    $processTask = ManagedTask::Run(function() use ($data) {
+        return processData($data);
+    } , ManagedTaskCreationOptions::AttachedToParent);
+
+    $processTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs $e) {
+        $processedData = $e->Result;
+        Logger::Info("Обработаны данные: $processedData");
+
+        // Создаем и запускаем задачу сохранения данных при завершении второй задачи
+        $saveTask = ManagedTask::Run(function() use ($processedData) {
+            return saveData($processedData);
+        } , ManagedTaskCreationOptions::AttachedToParent);
+
+        $saveTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs $e) {
+            Logger::Info($e->Result);
+        });
+    });
+});
+
+$fetchTask->Wait();
+
+```
+
+***
+
+### Пример 3: Обработка ошибок
 ```php
 <?php
 
@@ -137,7 +210,10 @@ try {
     Logger::Error("Пойманная ошибка задачи: {$ex->getMessage()}");
 }
 ```
-### Пример 3: Приостановка и возобновление задачи
+
+***
+
+### Пример 4: Приостановка и возобновление задачи
 
 ```php
 <?php
@@ -177,7 +253,10 @@ Logger::Info("Задача возобновлена");
 $managedTask->Wait();
 
 ```
-### Пример 4: Задача-продолжение
+
+***
+
+### Пример 5: Задача-продолжение
 ```php
 <?php
 
@@ -212,7 +291,10 @@ $managedTask->Start();
 $managedTask->Wait();
 
 ```
-### Пример 5: Обработка ошибок через try catch
+
+***
+
+### Пример 6: Обработка ошибок через try catch
 
 ```php
 <?php
@@ -252,7 +334,11 @@ $managedTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs 
 $managedTask->Start();
 $managedTask->Wait();
 ```
+
+***
+
 ### Пример 7: Синхронизация задач с помощью Mutex
+_В этом примере мы используем Mutex для синхронизации доступа к критической секции кода. WaitOne на mutex блокирует текущий поток до тех пор, пока не будет получен доступ к критической секции, а ReleaseMutex освобождает этот доступ._
 
 ```php
 <?php
@@ -300,9 +386,11 @@ $managedTask = new ManagedTask([$example, 'taskWithSync']);
 $managedTask->Start();
 $managedTask->Wait();
 ```
-_В этом примере мы используем Mutex для синхронизации доступа к критической секции кода. WaitOne на mutex блокирует текущий поток до тех пор, пока не будет получен доступ к критической секции, а ReleaseMutex освобождает этот доступ._
+
+***
 
 ### Пример 8: Скачивание изображения из интернета и сохранение рядом с программой с помощью HttpClient и ManagedTask
+_В этом примере мы используем HttpClient для скачивания изображения из интернета и сохранения его на диск. GetAsync выполняет асинхронный запрос, а ReadAsStreamAsync считывает содержимое ответа как поток. Затем мы сохраняем этот поток в файл logo.png._
 
 ```php
 <?php
@@ -354,9 +442,9 @@ $managedTask->Start();
 $managedTask->Wait();
 $managedTask->Dispose();
 ```
-_В этом примере мы используем HttpClient для скачивания изображения из интернета и сохранения его на диск. GetAsync выполняет асинхронный запрос, а ReadAsStreamAsync считывает содержимое ответа как поток. Затем мы сохраняем этот поток в файл logo.png._
+***
 
-### Пример 10: Обновление UI из потока диспетчера Avalonia UI
+### Пример 9: Обновление UI из потока диспетчера Avalonia UI
 ```php
 <?php
 
