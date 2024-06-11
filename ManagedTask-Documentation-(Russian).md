@@ -257,6 +257,8 @@ $managedTask->Wait();
 ```php
 <?php
 
+<?php
+
 use Php\Threading\Tasks\ManagedTask;
 use Php\Output\Logger;
 use System\Threading\Mutex;
@@ -281,11 +283,12 @@ class SyncTaskExample {
             $this->mutex->WaitOne(); // Синхронизация задачи
             try {
                 Logger::Info("Этап задачи: $i");
-                sleep(1); // Симуляция работы
             } finally {
                 $this->mutex->ReleaseMutex();
             }
             $autoResetEvent->Set();
+
+            sleep(1); // Симуляция работы
         }
         return "Задача выполнена";
     }
