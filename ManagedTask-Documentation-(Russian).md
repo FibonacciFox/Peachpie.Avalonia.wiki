@@ -156,8 +156,8 @@ function longRunningTask(CancellationToken $cancellationToken, AutoResetEvent $a
 
         $autoResetEvent->WaitOne(); // Механизм паузы
         Logger::Info("Этап задачи: $i");
-        sleep(1); // Симуляция работы
         $autoResetEvent->Set();
+        sleep(1); // Симуляция работы
     }
     return "Задача выполнена";
 }
