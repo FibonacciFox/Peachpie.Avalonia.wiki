@@ -212,7 +212,7 @@ $managedTask->Start();
 $managedTask->Wait();
 
 ```
-### Пример 5: Обработка ошибок через true catch
+### Пример 5: Обработка ошибок через try catch
 
 ```php
 <?php
