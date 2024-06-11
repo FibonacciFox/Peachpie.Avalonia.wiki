@@ -230,7 +230,7 @@ function taskWithCatch(CancellationToken $cancellationToken, AutoResetEvent $aut
         // Симуляция работы
         $autoResetEvent->WaitOne();
         // Здесь можно вызвать ошибку
-        //throw new Exception("Ошибка внутри задачи");
+        throw new Exception("Ошибка внутри задачи");
         $autoResetEvent->Set();
         return "Задача выполнена";
     } catch (Exception $ex) {
