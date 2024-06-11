@@ -310,27 +310,41 @@ _В этом примере мы используем Mutex для синхро�
 use Php\Threading\Tasks\ManagedTask;
 use Php\Output\Logger;
 use Php\Threading\Tasks\ManagedTaskEventArgs;
+use Php\Threading\Tasks\ManagedTaskException;
 use System\Net\Http\HttpClient;
+use System\Net\Http\HttpRequestException;
 use System\IO\FileStream;
 use System\IO\FileMode;
 use System\IO\FileAccess;
 
-function downloadImageTask() {
+/**
+ * @throws ManagedTaskException
+ */
+function downloadImageTask($url): string
+{
     $httpClient = new HttpClient();
-    $response = $httpClient->GetAsync("https://github.com/FibonacciFox/Peachpie.Avalonia/blob/master/Samples/Application/Assets/Logo.png?raw=true")->Result;
-    $response->EnsureSuccessStatusCode();
-    $stream = $response->Content->ReadAsStreamAsync()->Result;
 
-    $filePath = __DIR__ . '/logo.png';
-    $fileStream = new FileStream($filePath, FileMode::Create, FileAccess::Write);
-    $stream->CopyTo($fileStream);
+    try {
+        $response = $httpClient->GetAsync($url)->Result;
+        $response->EnsureSuccessStatusCode();
+        $stream = $response->Content->ReadAsStreamAsync()->Result;
+        $filePath = __DIR__ . '/logo.png';
+        $fileStream = new FileStream($filePath, FileMode::Create, FileAccess::Write);
+        $stream->CopyTo($fileStream);
+    } catch (HttpRequestException $httpRequestException) {
+        return "Не удалось загрузить файл: " . $httpRequestException->Message;
+    } catch(Exception $exception) {
+        return "Ошибка в методе Load: " . $exception->getMessage();
+    } finally {
+        $httpClient->Dispose();
+    }
 
-    $fileStream->Close();
-    $httpClient->Dispose();
     return "Изображение скачано и сохранено как logo.png";
 }
 
-$managedTask = new ManagedTask('downloadImageTask');
+$managedTask = new ManagedTask(function (){
+    return downloadImageTask("https://github.com/FibonacciFox/Peachpie.Avalonia/blob/master/Samples/Application/Assets/Logo.png?raw=true");
+});
 
 $managedTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs $e) {
     Logger::Info($e->Result);
@@ -338,6 +352,7 @@ $managedTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs 
 
 $managedTask->Start();
 $managedTask->Wait();
+$managedTask->Dispose();
 ```
 _В этом примере мы используем HttpClient для скачивания изображения из интернета и сохранения его на диск. GetAsync выполняет асинхронный запрос, а ReadAsStreamAsync считывает содержимое ответа как поток. Затем мы сохраняем этот поток в файл logo.png._
 
