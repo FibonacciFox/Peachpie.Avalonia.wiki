@@ -381,8 +381,8 @@ class AvaloniaUIExample {
                 $this->textblock->Text = "Счетчик: $counter";
             });
             $counter++;
-            sleep(1);
             $autoResetEvent->Set();
+            sleep(1);
         }
         return "Обновление UI завершено";
     }
