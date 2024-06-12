@@ -63,6 +63,12 @@ public function Stop();
 Ожидает завершения задачи.
 public function Wait();
 ```
+#### WaitAll
+```php
+// Ожидает завершения всех переданных задач.
+public static function WaitAll(array $managedTasks): void
+```
+- $managedTasks: array - PHP массив объектов ManagedTask.
 
 #### GetResultSync
 ```php
@@ -172,6 +178,48 @@ $fetchTask->Completed->add(function(ManagedTask $sender, ManagedTaskEventArgs $e
 });
 
 $fetchTask->Wait();
+
+```
+
+***
+### Пример 3: Ожидание завершения всех задач с использованием WaitAll
+В этом примере мы демонстрируем, как можно использовать метод WaitAll для ожидания завершения всех задач в массиве:
+1. Создаем три задачи: task1, task2 и task3, каждая из которых выполняет свою работу с разной задержкой.
+2. Помещаем созданные задачи в массив $tasks.
+3. Используем метод ManagedTask::WaitAll для ожидания завершения всех задач в массиве.
+4. После завершения всех задач выводится сообщение "Все задачи завершены".
+
+```php
+<?php
+
+use Php\Threading\Tasks\ManagedTask;
+use Php\Output\Logger;
+
+function task1(): string {
+    sleep(2);
+    return "Задача 1 выполнена";
+}
+
+function task2(): string {
+    sleep(3);
+    return "Задача 2 выполнена";
+}
+
+function task3(): string {
+    sleep(1);
+    return "Задача 3 выполнена";
+}
+
+$task1 = ManagedTask::Run('task1');
+$task2 = ManagedTask::Run('task2');
+$task3 = ManagedTask::Run('task3');
+
+$tasks = [$task1, $task2, $task3];
+
+// Ожидаем завершения всех задач
+ManagedTask::WaitAll($tasks);
+
+Logger::Info("Все задачи завершены");
 
 ```
 
@@ -502,3 +550,6 @@ _В этом примере мы используем Dispatcher для обно
 ### Mutex
 - $this->mutex->WaitOne(): Блокирует текущий поток до тех пор, пока не будет получен доступ к критической секции.
 - $this->mutex->ReleaseMutex(): Освобождает доступ к критической секции, позволяя другим потокам войти в неё.
+***
+
+***
