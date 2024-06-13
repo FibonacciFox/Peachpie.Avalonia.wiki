@@ -171,7 +171,7 @@ Timer::setTimeout(function() use ($intervalTimer) {
 
 // Применение sleep для задержки выполнения скрипта / Use sleep to delay script execution
 echo "Going to sleep for 3 seconds.\n";
-Timer::sleep('3s');
+sleep(3);
 echo "Woke up after sleeping.\n";
 
 // Отмена конкретного таймера / Cancel the specific timer
