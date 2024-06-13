@@ -31,14 +31,15 @@ public static function after(string $period, callable $callback): Timer
 #### every
 ```php
 public static function every(string $period, callable $callback): Timer
-Выполнять задачу через указанные интервалы, как в методе after.
 ```
+Выполнять задачу через указанные интервалы, как в методе after.
 ***
 #### trigger
 ```php
 public static function trigger(callable $trigger, callable $callback, int $checkPeriod = 16): Timer
-Создать триггерный таймер, который вызовет callback, когда триггерный callback вернет true.
 ```
+Создать триггерный таймер, который вызовет callback, когда триггерный callback вернет true.
+
 #### setTimeout
 ```php
 public static function setTimeout(callable $taskCallback, int $millis): Timer
