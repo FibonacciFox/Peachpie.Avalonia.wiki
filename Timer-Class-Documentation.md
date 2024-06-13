@@ -15,115 +15,116 @@
 ### Статические методы
 #### after
 ```php
-Копировать код
 public static function after(string $period, callable $callback): Timer
 ```
 Выполнить один раз после указанного периода в формате:
 
-'' - миллисекунды
-'s' - секунды
-'m' - минуты
-'h' - часы
-'d' - дни (24 часа)
-Например, '2h 30m 10s', '2.5s', '2000', или '1m 30s'.
+* '' - миллисекунды
+*  's' - секунды
+*  'm' - минуты
+*  'h' - часы
+*  'd' - дни (24 часа)
+*  Например, '2h 30m 10s', '2.5s', '2000', или '1m 30s'.
 
-every
-php
-Копировать код
+***
+
+#### every
+```php
 public static function every(string $period, callable $callback): Timer
 Выполнять задачу через указанные интервалы, как в методе after.
-
-trigger
-php
-Копировать код
+```
+***
+#### trigger
+```php
 public static function trigger(callable $trigger, callable $callback, int $checkPeriod = 16): Timer
 Создать триггерный таймер, который вызовет callback, когда триггерный callback вернет true.
-
-setTimeout
-php
-Копировать код
+```
+#### setTimeout
+```php
 public static function setTimeout(callable $taskCallback, int $millis): Timer
+```
 Запустить задачу один раз после периода задержки в миллисекундах (аналогично JavaScript setTimeout).
-
-setInterval
-php
-Копировать код
+***
+#### setInterval
+```php
 public static function setInterval(callable $taskCallback, int $millis): Timer
+```
 Запускать задачу повторно через указанные интервалы (аналогично JavaScript setInterval).
-
-sleep
-php
-Копировать код
+***
+#### sleep
+```php
 public static function sleep(string $period)
+```
 Приостановить выполнение на указанный период.
-
-cancelAll
-php
-Копировать код
+***
+#### cancelAll
+```php
 public static function cancelAll()
+```
 Отменить все запланированные задачи таймера.
-
-shutdownAll
-php
+***
+#### shutdownAll
+```php
 Копировать код
 public static function shutdownAll()
+```
 Завершить все таймеры и систему таймеров.
 
-parsePeriod
-php
-Копировать код
+#### parsePeriod
+```php
 public static function parsePeriod(string $value): int
+```
 Преобразовать строковый период в количество миллисекунд.
-
-Методы экземпляра
-cancel
-php
-Копировать код
+***
+### Методы экземпляра
+#### cancel
+```php
 public function cancel()
+```
 Отменить задачу таймера.
-
-run
-php
-Копировать код
+***
+#### run
+```php
 public function run()
+```
 Немедленно запустить задачу таймера.
-
-stop
-php
-Копировать код
+***
+#### stop
+```php
 public function stop()
+```
 Остановить задачу таймера.
-
-restart
-php
-Копировать код
+***
+#### restart
+```php
 public function restart()
+```
 Перезапустить задачу таймера.
-
-change
-php
-Копировать код
+***
+#### change
+```php
 public function change(int $dueTime, int $period)
+```
 Изменить время задержки и период таймера.
-
-Свойства
-isRunning
-php
-Копировать код
+***
+### Свойства
+#### isRunning
+```php
 public bool $isRunning
+```
 Возвращает true, если таймер запущен, false если остановлен.
-
-isDisposed
-php
+***
+#### isDisposed
+```php
 Копировать код
 public bool $isDisposed
+```
 Возвращает true, если таймер удален.
+***
+### Пример использования
+ Пример, демонстрирующий использование класса Timer:
 
-Пример использования
-Пример, демонстрирующий использование класса Timer:
-
-php
-Копировать код
+```php
 <?php
 use Php\Threading\Timer;
 
@@ -184,4 +185,4 @@ if ($intervalTimer->isDisposed) {
 // Отмена всех таймеров / Cancel all timers
 Timer::cancelAll();
 echo "All timers have been canceled.\n";
-?>
+```
